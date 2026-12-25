@@ -1,19 +1,51 @@
-import ProductCard from "@/custom_components/ProductCard";
+import Link from "next/link";
+import { notFound } from "next/navigation";
 import { products } from "@/data/products";
 
-export default function ProductsPage() {
-    return (
-        <main>
-            <h1>All Products</h1>
+type ProductDetailsProps = {
+    params: Promise<{ id: string }>;
+};
 
-            <div className="productGrid">
-                {products.map((product) => (
-                    <ProductCard
-                        key={product.id}
-                        product={product}
-                    />
-                ))}
-            </div>
+export default async function ProductDetailsPage({
+    params,
+}: ProductDetailsProps) {
+    const { id } = await params;
+
+    const product = products.find(
+        (product) => product.id === Number(id)
+    );
+
+    if (!product) {
+        notFound();
+    }
+
+    return (
+        <main className="detailsPage">
+            <h1>{product.name}</h1>
+
+            <p>ID: {product.id}</p>
+
+            <p>Category: {product.category}</p>
+
+            <p>Price: {product.price} Tk</p>
+
+            <p>Stock: {product.stock}</p>
+
+            <p>
+                Description: {product.description || "No description"}
+            </p>
+
+            <p>
+                Status: {product.isActive ? "Active" : "Inactive"}
+            </p>
+
+            <p>Created At: {product.createdAt}</p>
+
+            <p>Updated At: {product.updatedAt}</p>
+
+            <Link href="/products">
+                Back to products
+            </Link>
         </main>
     );
 }
